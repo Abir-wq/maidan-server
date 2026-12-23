@@ -18,6 +18,17 @@ Turfs in Dhaka are often booked by phone. Players cannot see which hours are fre
 | Owner | Create, edit and delete their own turfs, approve, decline or complete bookings, see earnings |
 | Admin | See all users, bookings and payments, change roles, block users, retry failed refunds |
 
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| Client | Next.js (App Router), React, Tailwind CSS, TanStack Query, React Hook Form |
+| Server | Node.js, Express 5, Mongoose, Zod |
+| Database | MongoDB Atlas |
+| Login | JWT, bcryptjs, Google Identity Services |
+| Payments | Stripe Checkout in test mode |
+| Hosting | Vercel (client and server) |
+
 ## Demo logins
 
 | Role | Email | Password |
@@ -86,7 +97,7 @@ npm run seed           # demo data, only works on an empty database
 npm run dev
 ```
 
-Run `npm test` for the 15 API tests. Stripe is replaced by a fake in the tests.
+Run `npm test` for the 18 tests. Stripe is replaced by a fake in the tests.
 
 ## Main endpoints
 
@@ -101,5 +112,3 @@ Run `npm test` for the 15 API tests. Stripe is replaced by a fake in the tests.
 | `POST /api/payments/checkout`, `/verify` | Player, own bookings |
 | `GET /api/payments`, `/bookings`, `/users`, `/stats/admin` | Admin |
 | `GET /api/squad/:code`, `POST /squad/:code/join` | Anyone with the link |
-
-Built with Express 5, Mongoose, Zod, jsonwebtoken, bcryptjs, google-auth-library and Stripe.
