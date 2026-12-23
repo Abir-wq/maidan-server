@@ -1,9 +1,27 @@
 import 'dotenv/config';
 
+// Hosting dashboards make it easy to paste a stray quote, space or slash around the
+// address, so we keep only the part that really is a MongoDB connection string.
+export function cleanMongoUri(value = '') {
+  const found = value.match(/mongodb(?:\+srv)?:\/\/[^\s"'`]+/);
+  if (found) return found[0];
+  if (value) {
+    // Describe the mistake without ever logging the value: it contains a password.
+    console.error('MONGODB_URI is not a connection string', {
+      length: value.length,
+      hasAtSign: value.includes('@'),
+      hasAtlasHost: value.includes('.mongodb.net'),
+      hasLineBreak: /[\r\n]/.test(value),
+      startsWithSlash: /^[\\/]/.test(value),
+    });
+  }
+  return undefined;
+}
+
 // Every secret comes from environment variables. Nothing sensitive is in the code.
 export const config = {
   port: Number(process.env.PORT) || 5000,
-  mongoUri: process.env.MONGODB_URI,
+  mongoUri: cleanMongoUri(process.env.MONGODB_URI),
   clientUrl: (process.env.CLIENT_URL || 'http://localhost:3000').replace(/\/$/, ''),
   jwtSecret: process.env.JWT_SECRET,
   googleClientId: process.env.GOOGLE_CLIENT_ID,
