@@ -45,7 +45,7 @@ Payments use Stripe test mode: card `4242 4242 4242 4242`, any future date, any 
 - Two full CRUD resources (turfs and bookings), plus reviews, all with ownership checks
 - Server-side search, filter, sort and pagination
 - Validation with Zod on the server, matched by form checks on the client
-- Stripe Checkout, confirmed on the server through both the return page and a webhook
+- Stripe Checkout, confirmed on the server when the player returns. If they close the tab after paying, the server asks Stripe before it releases the slot. A webhook route is also included and turns on when `STRIPE_WEBHOOK_SECRET` is set
 - Automatic refunds when an owner declines or a player cancels in time
 - **Squad links:** friends join a match without an account and see their exact share
 - Printable receipts, and slot boards that refresh every 15 seconds
@@ -97,7 +97,7 @@ npm run seed           # demo data, only works on an empty database
 npm run dev
 ```
 
-Run `npm test` for the 18 tests. Stripe is replaced by a fake in the tests.
+Run `npm test` for the 20 tests. Stripe is replaced by a fake in the tests.
 
 ## Main endpoints
 

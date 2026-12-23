@@ -126,6 +126,24 @@ test('an unpaid hold that expired gives the slot back', async () => {
   assert.equal((await Booking.findById(booking._id)).status, 'cancelled');
 });
 
+test('someone who paid but closed the tab keeps the slot when the hold ends', async () => {
+  const { booking } = (await book(player)).body;
+  await player.post('/api/payments/checkout').send({ bookingId: booking._id }).expect(200);
+  const { checkoutSessionId } = await Booking.findById(booking._id);
+  sessions.get(checkoutSessionId).payment_status = 'paid';
+  await Booking.updateOne({ _id: booking._id }, { holdExpiresAt: new Date(Date.now() - 1000) });
+  await book(player2).then((res) => assert.equal(res.status, 409));
+  assert.equal((await Booking.findById(booking._id)).status, 'paid');
+  assert.equal(await Payment.countDocuments(), 1);
+});
+
+test('an opened but unpaid checkout still gives the slot back', async () => {
+  const { booking } = (await book(player)).body;
+  await player.post('/api/payments/checkout').send({ bookingId: booking._id }).expect(200);
+  await Booking.updateOne({ _id: booking._id }, { holdExpiresAt: new Date(Date.now() - 1000) });
+  assert.equal((await book(player2)).status, 201);
+});
+
 test('a booking is confirmed only when Stripe says it is paid', async () => {
   const { booking } = (await book(player)).body;
   await player2.post('/api/payments/checkout').send({ bookingId: booking._id }).expect(404);

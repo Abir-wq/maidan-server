@@ -14,12 +14,28 @@ export const BOOKING_WINDOW_DAYS = 30;
 const minutesFromNow = (n) => new Date(Date.now() + n * 60_000);
 export const newHold = () => minutesFromNow(HOLD_MINUTES);
 
-/** Unpaid bookings whose time ran out give their slot back. */
-export const releaseExpiredHolds = (filter = {}) =>
-  Booking.updateMany(
-    { ...filter, status: 'pending', holdExpiresAt: { $lt: new Date() } },
+/**
+ * Bookings whose hold ran out give their slot back. Someone may have paid and closed
+ * the tab before returning to us, so we ask Stripe before treating one as unpaid.
+ */
+export async function releaseExpiredHolds(filter = {}) {
+  const expired = { ...filter, status: 'pending', holdExpiresAt: { $lt: new Date() } };
+  const started = await Booking.find({ ...expired, checkoutSessionId: { $exists: true } }).select('checkoutSessionId').lean();
+  const unsure = [];
+  await Promise.all(started.map(async ({ _id, checkoutSessionId }) => {
+    try {
+      const session = await stripe().checkout.sessions.retrieve(checkoutSessionId);
+      if (session.payment_status === 'paid') await finalizeSession(session);
+    } catch (err) {
+      console.error('Could not check an expired hold', String(_id), err.message);
+      unsure.push(_id); // keep the slot until Stripe can answer
+    }
+  }));
+  await Booking.updateMany(
+    { ...expired, $and: [{ _id: { $nin: unsure } }] },
     { status: 'cancelled', holdsSlot: false, cancelReason: 'Payment was not completed in time' }
   );
+}
 
 export function assertBookable(turf, date, hour) {
   if (hour < turf.openHour || hour >= turf.closeHour) throw new HttpError(400, 'The turf is closed at that hour');
