@@ -2,8 +2,8 @@
 
 Express and MongoDB API for **Maidan**, an app for booking sports turfs in Dhaka by the hour.
 
-- Live site: _added after deployment_
-- Live API: _added after deployment_
+- Live site: https://maidan-turf.vercel.app
+- Live API: https://maidan-turf-api.vercel.app
 - Client repo: https://github.com/Abir-wq/maidan-client
 
 ## The problem
