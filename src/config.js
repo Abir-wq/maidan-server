@@ -5,6 +5,10 @@ import 'dotenv/config';
 export function cleanMongoUri(value = '') {
   const found = value.match(/mongodb(?:\+srv)?:\/\/[^\s"'`]+/);
   if (found) return found[0];
+  // The start is easily cut off when copying ("//user:pass@cluster.mongodb.net"),
+  // and the database name with it. Atlas hosts always use mongodb+srv, so restore both.
+  const atlas = value.trim().match(/^[\\/]*([^\s/:@]+:[^\s/@]+@[\w.-]+\.mongodb\.net)\/?([\w-]*)/);
+  if (atlas) return `mongodb+srv://${atlas[1]}/${atlas[2] || 'maidan'}?retryWrites=true&w=majority`;
   if (value) {
     // Describe the mistake without ever logging the value: it contains a password.
     console.error('MONGODB_URI is not a connection string', {

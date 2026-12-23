@@ -11,6 +11,13 @@ test('a pasted database address is cleaned of stray characters', () => {
   }
 });
 
+test('an Atlas address with its start cut off is restored', () => {
+  const full = 'mongodb+srv://user:pass@cluster0.abc.mongodb.net/maidan?retryWrites=true&w=majority';
+  for (const pasted of ['//user:pass@cluster0.abc.mongodb.net', '\\\\user:pass@cluster0.abc.mongodb.net/', '//user:pass@cluster0.abc.mongodb.net/maidan?x=1']) {
+    assert.equal(cleanMongoUri(pasted), full);
+  }
+});
+
 test('text that is not a database address is refused', () => {
   assert.equal(cleanMongoUri('//cluster.example.net'), undefined);
   assert.equal(cleanMongoUri(undefined), undefined);
